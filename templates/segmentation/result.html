@@ -1,0 +1,49 @@
+{% extends "segmentation/base.html" %}
+{% block title %}Result — Customer Segmentation{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ algo_name }} (k = {{ n_clusters }})</h2>
+  <p><strong>Silhouette Score:</strong> {{ silhouette }}</p>
+  <img src="data:image/png;base64,{{ scatter_b64 }}" alt="Cluster scatter plot">
+</div>
+
+<div class="card">
+  <h3>Cluster Summary</h3>
+  <table>
+    <thead>
+      <tr><th>Cluster</th><th>Label</th><th>Customers</th><th>Avg Income</th><th>Avg Spending</th></tr>
+    </thead>
+    <tbody>
+      {% for r in cluster_rows %}
+        <tr>
+          <td>{{ r.cluster }}</td>
+          <td>{{ r.label }}</td>
+          <td>{{ r.count }}</td>
+          <td>{{ r.avg_income }}</td>
+          <td>{{ r.avg_spending }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Assigned Customers</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Customer</th><th>Cluster</th><th>Segment</th></tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+          <tr>
+            <td>{{ c.CustomerID|default:forloop.counter }}</td>
+            <td>{{ c.Cluster }}</td>
+            <td>{{ c.Segment }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

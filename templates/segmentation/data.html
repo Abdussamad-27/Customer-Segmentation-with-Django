@@ -1,0 +1,45 @@
+{% extends "segmentation/base.html" %}
+{% block title %}Data — Customer Segmentation{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>First 10 Rows</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in head_tuples %}
+          <tr>{% for col in columns %}<td>{{ row|dictsort:col }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Summary Statistics</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          {% for col in columns %}
+            {% if col != "CustomerID" %}<th>{{ col }}</th>{% endif %}
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in describe_rows %}
+          <tr>
+            <td>{{ row.metric }}</td>
+            {% for k, v in row.items %}
+              {% if k != "metric" %}<td>{{ v }}</td>{% endif %}
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

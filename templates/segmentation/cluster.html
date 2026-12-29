@@ -1,0 +1,21 @@
+{% extends "segmentation/base.html" %}
+{% block title %}Cluster — Customer Segmentation{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Choose Clustering Parameters</h2>
+  <form method="get" action="{% url 'result' %}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+    <label>
+      Algorithm<br>
+      <select name="algorithm">
+        <option value="kmeans" {% if algorithm == "kmeans" %}selected{% endif %}>K-Means</option>
+        <option value="hierarchical" {% if algorithm == "hierarchical" %}selected{% endif %}>Hierarchical (Ward)</option>
+      </select>
+    </label>
+    <label>
+      Clusters (2–8)<br>
+      <input type="number" name="k" min="2" max="8" value="{{ k }}" required>
+    </label>
+    <button type="submit">Run Segmentation</button>
+  </form>
+</div>
+{% endblock %}

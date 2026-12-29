@@ -1,0 +1,13 @@
+{% extends "segmentation/base.html" %}
+{% block title %}Home — Customer Segmentation{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Mall Customer Segmentation</h1>
+  <p>Database-free Django mini project using K-Means and Agglomerative (Ward) clustering on <code>customers.csv</code>.</p>
+  <p>
+    <a href="{% url 'data' %}">Inspect Data</a> ·
+    <a href="{% url 'cluster' %}">Run Clustering</a> ·
+    <a href="{% url 'compare' %}">Compare Algorithms</a>
+  </p>
+</div>
+{% endblock %}
