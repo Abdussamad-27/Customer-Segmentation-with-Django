@@ -10,7 +10,7 @@
       </thead>
       <tbody>
         {% for row in head_tuples %}
-          <tr>{% for col in columns %}<td>{{ row|dictsort:col }}</td>{% endfor %}</tr>
+        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
         {% endfor %}
       </tbody>
     </table>
