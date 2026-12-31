@@ -1,49 +1,443 @@
+
 {% extends "segmentation/base.html" %}
-{% block title %}Result — Customer Segmentation{% endblock %}
+
+{% block title %}Clustering Results — Customer Segmentation{% endblock %}
+
 {% block content %}
-<div class="card">
-  <h2>{{ algo_name }} (k = {{ n_clusters }})</h2>
-  <p><strong>Silhouette Score:</strong> {{ silhouette }}</p>
-  <img src="data:image/png;base64,{{ scatter_b64 }}" alt="Cluster scatter plot">
+
+<style>
+
+/* PAGE HEADER */
+
+.result-header {
+    margin-bottom: 28px;
+}
+
+.result-header h1 {
+    color: #ffffff;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.result-header p {
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+/* MAIN RESULT CARD */
+
+.result-card {
+    background: linear-gradient(145deg, #1e293b, #25264b);
+    border: 1px solid #38415d;
+    border-radius: 17px;
+    padding: 26px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
+.result-card h2,
+.result-card h3 {
+    color: #e9d5ff;
+    margin-bottom: 12px;
+}
+
+/* ALGORITHM BADGE */
+
+.algorithm-badge {
+    display: inline-block;
+    background: rgba(139,92,246,0.18);
+    color: #c4b5fd;
+    padding: 7px 14px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+/* METRIC CARD */
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.metric-card {
+    background: linear-gradient(135deg, #312e81, #4c1d95);
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.metric-card p {
+    color: #ddd6fe;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.metric-card h2 {
+    color: #ffffff;
+    font-size: 29px;
+    margin: 0;
+}
+
+/* CHART */
+
+.chart-container {
+    background: #172033;
+    padding: 20px;
+    border-radius: 13px;
+    border: 1px solid #334155;
+    text-align: center;
+}
+
+.chart-container img {
+    width: 100%;
+    max-width: 850px;
+    height: auto;
+    display: block;
+    margin: auto;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+/* SECTION HEADER */
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    color: #ffffff;
+    font-size: 23px;
+}
+
+.section-heading p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* TABLE */
+
+.result-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+.result-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    background: #172033;
+    font-size: 14px;
+}
+
+.result-table th {
+    background: linear-gradient(135deg, #4338ca, #6d28d9);
+    color: #ffffff;
+    padding: 15px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.result-table td {
+    color: #cbd5e1;
+    padding: 14px 15px;
+    border-bottom: 1px solid #334155;
+    white-space: nowrap;
+}
+
+.result-table tbody tr:nth-child(even) {
+    background: rgba(148,163,184,0.04);
+}
+
+.result-table tbody tr:hover {
+    background: rgba(139,92,246,0.13);
+}
+
+.result-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* CLUSTER LABEL */
+
+.cluster-label {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: rgba(16,185,129,0.15);
+    color: #6ee7b7;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* CUSTOMER TABLE */
+
+.customer-id {
+    color: #7dd3fc !important;
+    font-weight: 700;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 600px) {
+
+    .result-header h1 {
+        font-size: 26px;
+    }
+
+    .result-card {
+        padding: 17px;
+    }
+
+    .metric-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .metric-card h2 {
+        font-size: 25px;
+    }
+
+}
+
+</style>
+
+
+<!-- PAGE HEADER -->
+
+<div class="result-header">
+
+    <h1>📊 Clustering Results</h1>
+
+    <p>
+        Explore the results of customer segmentation and
+        understand the customer groups identified by Machine Learning.
+    </p>
+
 </div>
 
-<div class="card">
-  <h3>Cluster Summary</h3>
-  <table>
-    <thead>
-      <tr><th>Cluster</th><th>Label</th><th>Customers</th><th>Avg Income</th><th>Avg Spending</th></tr>
-    </thead>
-    <tbody>
-      {% for r in cluster_rows %}
-        <tr>
-          <td>{{ r.cluster }}</td>
-          <td>{{ r.label }}</td>
-          <td>{{ r.count }}</td>
-          <td>{{ r.avg_income }}</td>
-          <td>{{ r.avg_spending }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+
+<!-- ALGORITHM INFORMATION -->
+
+<div class="result-card">
+
+    <span class="algorithm-badge">
+        MACHINE LEARNING RESULTS
+    </span>
+
+    <h2>{{ algo_name }}</h2>
+
+    <p>
+        Customer segmentation completed using
+        {{ algo_name }} with {{ n_clusters }} clusters.
+    </p>
+
 </div>
 
-<div class="card">
-  <h3>Assigned Customers</h3>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Customer</th><th>Cluster</th><th>Segment</th></tr>
-      </thead>
-      <tbody>
-        {% for c in customers %}
-          <tr>
-            <td>{{ c.CustomerID|default:forloop.counter }}</td>
-            <td>{{ c.Cluster }}</td>
-            <td>{{ c.Segment }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+
+<!-- METRIC CARD -->
+
+<div class="metric-grid">
+
+    <div class="metric-card">
+
+        <p>Silhouette Score</p>
+
+        <h2>{{ silhouette }}</h2>
+
+        <p style="margin-top:8px;">
+            Clustering quality measurement
+        </p>
+
+    </div>
+
+
+    <div class="metric-card"
+         style="background:linear-gradient(135deg,#075985,#164e63);">
+
+        <p>Number of Clusters</p>
+
+        <h2>{{ n_clusters }}</h2>
+
+        <p style="margin-top:8px;">
+            Selected customer groups
+        </p>
+
+    </div>
+
 </div>
+
+
+<!-- CLUSTER VISUALIZATION -->
+
+<div class="result-card">
+
+    <div class="section-heading">
+
+        <h2>📈 Customer Cluster Visualization</h2>
+
+        <p>
+            Visual representation of customer groups based on
+            annual income and spending score.
+        </p>
+
+    </div>
+
+    <div class="chart-container">
+
+        <img
+            src="data:image/png;base64,{{ scatter_b64 }}"
+            alt="Customer clustering scatter plot"
+        >
+
+    </div>
+
+</div>
+
+
+<!-- CLUSTER SUMMARY -->
+
+<div class="result-card">
+
+    <div class="section-heading">
+
+        <h2>📋 Cluster Summary</h2>
+
+        <p>
+            Overview of customer distribution and average
+            income and spending behaviour in each cluster.
+        </p>
+
+    </div>
+
+
+    <div class="result-table-wrap">
+
+        <table class="result-table">
+
+            <thead>
+
+                <tr>
+                    <th>Cluster</th>
+                    <th>Segment Label</th>
+                    <th>Customers</th>
+                    <th>Average Income</th>
+                    <th>Average Spending</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for r in cluster_rows %}
+
+                <tr>
+
+                    <td>Cluster {{ r.cluster }}</td>
+
+                    <td>
+                        <span class="cluster-label">
+                            {{ r.label }}
+                        </span>
+                    </td>
+
+                    <td>{{ r.count }}</td>
+
+                    <td>{{ r.avg_income }}</td>
+
+                    <td>{{ r.avg_spending }}</td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5">No cluster summary available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- ASSIGNED CUSTOMERS -->
+
+<div class="result-card">
+
+    <div class="section-heading">
+
+        <h2>👥 Assigned Customers</h2>
+
+        <p>
+            Customer records with their assigned cluster
+            and corresponding customer segment.
+        </p>
+
+    </div>
+
+
+    <div class="result-table-wrap">
+
+        <table class="result-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Customer ID</th>
+                    <th>Cluster</th>
+                    <th>Customer Segment</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for c in customers %}
+
+                <tr>
+
+                    <td class="customer-id">
+                        {{ c.CustomerID|default:forloop.counter }}
+                    </td>
+
+                    <td>
+                        Cluster {{ c.Cluster }}
+                    </td>
+
+                    <td>
+                        <span class="cluster-label">
+                            {{ c.Segment }}
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">No assigned customers available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
 {% endblock %}

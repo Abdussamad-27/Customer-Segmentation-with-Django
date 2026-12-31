@@ -1,45 +1,367 @@
+
 {% extends "segmentation/base.html" %}
-{% block title %}Data — Customer Segmentation{% endblock %}
+
+{% block title %}Customer Data — Customer Segmentation{% endblock %}
+
 {% block content %}
-<div class="card">
-  <h2>First 10 Rows</h2>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
-      </thead>
-      <tbody>
-        {% for row in head_tuples %}
-        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+
+<style>
+
+/* PAGE HEADER */
+
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-size: 32px;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+/* SECTION CARDS */
+
+.data-card {
+    background: linear-gradient(145deg, #1e293b, #242747);
+    border: 1px solid #38415d;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
+.data-card:hover {
+    border-color: rgba(139,92,246,0.5);
+}
+
+/* SECTION TITLE */
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 20px;
+}
+
+.section-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 21px;
+    background: rgba(139,92,246,0.18);
+}
+
+.section-title h2 {
+    color: #e9d5ff;
+    font-size: 21px;
+    margin: 0;
+}
+
+.section-title p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 3px 0 0;
+}
+
+/* TABLE INFORMATION */
+
+.table-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.table-badge {
+    background: rgba(56,189,248,0.12);
+    color: #7dd3fc;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* TABLE WRAPPER */
+
+.data-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #334155;
+}
+
+/* TABLE */
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+    font-size: 14px;
+    background: #172033;
+}
+
+.data-table th {
+    background: linear-gradient(135deg, #4338ca, #6d28d9);
+    color: #ffffff;
+    padding: 15px;
+    text-align: left;
+    font-weight: 700;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.data-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #334155;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+.data-table tbody tr:nth-child(even) {
+    background: rgba(148,163,184,0.04);
+}
+
+.data-table tbody tr:hover {
+    background: rgba(139,92,246,0.13);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* STATISTICS TABLE */
+
+.stats-table td:first-child {
+    color: #c4b5fd;
+    font-weight: 700;
+}
+
+/* FOOTNOTE */
+
+.table-note {
+    margin-top: 14px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 600px) {
+
+    .page-header h1 {
+        font-size: 26px;
+    }
+
+    .data-card {
+        padding: 16px;
+    }
+
+    .section-title h2 {
+        font-size: 18px;
+    }
+
+}
+
+</style>
+
+
+<!-- PAGE HEADER -->
+
+<div class="page-header">
+
+    <h1>📊 Customer Data Analysis</h1>
+
+    <p>
+        Explore the customer dataset and understand its
+        structure through data preview and statistical summaries.
+    </p>
+
 </div>
 
-<div class="card">
-  <h2>Summary Statistics</h2>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Metric</th>
-          {% for col in columns %}
-            {% if col != "CustomerID" %}<th>{{ col }}</th>{% endif %}
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in describe_rows %}
-          <tr>
-            <td>{{ row.metric }}</td>
-            {% for k, v in row.items %}
-              {% if k != "metric" %}<td>{{ v }}</td>{% endif %}
-            {% endfor %}
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+
+<!-- DATA PREVIEW -->
+
+<div class="data-card">
+
+    <div class="section-title">
+
+        <div class="section-icon">
+            📋
+        </div>
+
+        <div>
+            <h2>Dataset Preview</h2>
+            <p>First 10 records from the customer dataset</p>
+        </div>
+
+    </div>
+
+
+    <div class="table-info">
+
+        <span class="table-badge">
+            CUSTOMER RECORDS
+        </span>
+
+        <span style="color:#94a3b8;font-size:13px;">
+            Showing first 10 rows
+        </span>
+
+    </div>
+
+
+    <div class="data-table-wrap">
+
+        <table class="data-table">
+
+            <thead>
+
+                <tr>
+                    {% for col in columns %}
+                        <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for row in head_tuples %}
+
+                <tr>
+
+                    {% for val in row %}
+                        <td>{{ val }}</td>
+                    {% endfor %}
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="10">No customer records available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p class="table-note">
+        Scroll horizontally to view all columns if needed.
+    </p>
+
 </div>
+
+
+<!-- SUMMARY STATISTICS -->
+
+<div class="data-card">
+
+    <div class="section-title">
+
+        <div class="section-icon"
+             style="background:rgba(16,185,129,0.15);">
+            📈
+        </div>
+
+        <div>
+            <h2>Summary Statistics</h2>
+            <p>Statistical overview of the numerical customer attributes</p>
+        </div>
+
+    </div>
+
+
+    <div class="table-info">
+
+        <span class="table-badge"
+              style="background:rgba(16,185,129,0.12);color:#6ee7b7;">
+            STATISTICAL ANALYSIS
+        </span>
+
+    </div>
+
+
+    <div class="data-table-wrap">
+
+        <table class="data-table stats-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Metric</th>
+
+                    {% for col in columns %}
+
+                        {% if col != "CustomerID" %}
+
+                            <th>{{ col }}</th>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for row in describe_rows %}
+
+                <tr>
+
+                    <td>{{ row.metric }}</td>
+
+                    {% for k, v in row.items %}
+
+                        {% if k != "metric" %}
+
+                            <td>{{ v }}</td>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="10">No summary statistics available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p class="table-note">
+        These statistics help understand the distribution
+        and characteristics of the customer data.
+    </p>
+
+</div>
+
+
 {% endblock %}

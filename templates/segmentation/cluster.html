@@ -1,21 +1,402 @@
+
 {% extends "segmentation/base.html" %}
-{% block title %}Cluster — Customer Segmentation{% endblock %}
+
+{% block title %}Run Clustering — Customer Segmentation{% endblock %}
+
 {% block content %}
-<div class="card">
-  <h2>Choose Clustering Parameters</h2>
-  <form method="get" action="{% url 'result' %}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
-    <label>
-      Algorithm<br>
-      <select name="algorithm">
-        <option value="kmeans" {% if algorithm == "kmeans" %}selected{% endif %}>K-Means</option>
-        <option value="hierarchical" {% if algorithm == "hierarchical" %}selected{% endif %}>Hierarchical (Ward)</option>
-      </select>
-    </label>
-    <label>
-      Clusters (2–8)<br>
-      <input type="number" name="k" min="2" max="8" value="{{ k }}" required>
-    </label>
-    <button type="submit">Run Segmentation</button>
-  </form>
+
+<style>
+
+/* PAGE HEADER */
+
+.cluster-header {
+    margin-bottom: 30px;
+}
+
+.cluster-header h1 {
+    font-size: 32px;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.cluster-header p {
+    color: #94a3b8;
+    font-size: 15px;
+    max-width: 700px;
+}
+
+/* MAIN CONTAINER */
+
+.cluster-container {
+    background: linear-gradient(145deg, #1e293b, #25264b);
+    border: 1px solid #38415d;
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.cluster-container h2 {
+    color: #e9d5ff;
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.cluster-subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* ALGORITHM CARDS */
+
+.algorithm-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.algorithm-option {
+    position: relative;
+    background: #172033;
+    border: 1px solid #475569;
+    border-radius: 13px;
+    padding: 22px;
+    transition: 0.3s ease;
+}
+
+.algorithm-option:hover {
+    border-color: #a78bfa;
+    transform: translateY(-3px);
+}
+
+.algorithm-option:has(input:checked) {
+    border: 2px solid #a78bfa;
+    background: rgba(124,58,237,0.12);
+}
+
+.algorithm-option input {
+    accent-color: #8b5cf6;
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+.algorithm-option label {
+    color: #e2e8f0;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.algorithm-option p {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+/* FORM */
+
+.cluster-form {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-group label {
+    color: #e2e8f0;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    max-width: 320px;
+    padding: 13px 15px;
+    font-size: 15px;
+    background: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 9px;
+    color: #ffffff;
+}
+
+.form-group input:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+    outline: none;
+}
+
+.form-hint {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* BUTTON */
+
+.run-button {
+    width: fit-content;
+    padding: 14px 25px;
+    border-radius: 9px;
+    border: none;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.run-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(124,58,237,0.3);
+}
+
+/* INFO SECTION */
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.info-card {
+    background: rgba(30,41,59,0.8);
+    border: 1px solid #334155;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.info-card h3 {
+    color: #c4b5fd;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.info-card p {
+    color: #aab8cc;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 650px) {
+
+    .cluster-header h1 {
+        font-size: 26px;
+    }
+
+    .cluster-container {
+        padding: 20px;
+    }
+
+    .algorithm-options,
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .run-button {
+        width: 100%;
+    }
+
+}
+
+</style>
+
+
+<!-- PAGE HEADER -->
+
+<div class="cluster-header">
+
+    <h1>🎯 Customer Clustering</h1>
+
+    <p>
+        Configure your Machine Learning algorithm and select
+        the number of clusters to discover meaningful customer segments.
+    </p>
+
 </div>
+
+
+<!-- CLUSTERING FORM -->
+
+<div class="cluster-container">
+
+    <h2>Choose Clustering Parameters</h2>
+
+    <p class="cluster-subtitle">
+        Select an algorithm and configure the clustering settings below.
+    </p>
+
+
+    <form method="get" action="{% url 'result' %}" class="cluster-form">
+
+
+        <!-- ALGORITHM SELECTION -->
+
+        <div>
+
+            <label style="display:block;color:#e2e8f0;font-weight:700;margin-bottom:14px;">
+                Select Machine Learning Algorithm
+            </label>
+
+            <div class="algorithm-options">
+
+
+                <!-- KMEANS -->
+
+                <div class="algorithm-option">
+
+                    <div style="display:flex;align-items:center;gap:10px;">
+
+                        <input
+                            type="radio"
+                            id="kmeans"
+                            name="algorithm"
+                            value="kmeans"
+                            {% if algorithm == "kmeans" %}checked{% endif %}
+                        >
+
+                        <label for="kmeans">
+                            K-Means Clustering
+                        </label>
+
+                    </div>
+
+                    <p>
+                        Divides customers into a specified number
+                        of clusters based on similarities in their
+                        annual income and spending score.
+                    </p>
+
+                </div>
+
+
+                <!-- HIERARCHICAL -->
+
+                <div class="algorithm-option">
+
+                    <div style="display:flex;align-items:center;gap:10px;">
+
+                        <input
+                            type="radio"
+                            id="hierarchical"
+                            name="algorithm"
+                            value="hierarchical"
+                            {% if algorithm == "hierarchical" %}checked{% endif %}
+                        >
+
+                        <label for="hierarchical">
+                            Hierarchical Clustering
+                        </label>
+
+                    </div>
+
+                    <p>
+                        Uses Agglomerative Clustering with Ward
+                        linkage to group customers based on
+                        similarities between data points.
+                    </p>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+        <!-- CLUSTER COUNT -->
+
+        <div class="form-group">
+
+            <label for="cluster-count">
+                Number of Clusters
+            </label>
+
+            <input
+                type="number"
+                id="cluster-count"
+                name="k"
+                min="2"
+                max="8"
+                value="{{ k }}"
+                required
+            >
+
+            <span class="form-hint">
+                Choose a value between 2 and 8.
+            </span>
+
+        </div>
+
+
+        <!-- SUBMIT BUTTON -->
+
+        <div>
+
+            <button type="submit" class="run-button">
+                Run Segmentation →
+            </button>
+
+        </div>
+
+
+    </form>
+
+</div>
+
+
+<!-- INFORMATION SECTION -->
+
+<div class="cluster-container">
+
+    <h2>Understanding the Algorithms</h2>
+
+    <p class="cluster-subtitle">
+        Learn how each algorithm groups customer information.
+    </p>
+
+
+    <div class="info-grid">
+
+        <div class="info-card">
+
+            <h3>🟣 K-Means</h3>
+
+            <p>
+                K-Means assigns customers to clusters by minimizing
+                the distance between customer data points and
+                their respective cluster centers.
+            </p>
+
+        </div>
+
+
+        <div class="info-card">
+
+            <h3>🔵 Hierarchical (Ward)</h3>
+
+            <p>
+                Agglomerative clustering progressively combines
+                similar customer groups using Ward linkage,
+                which minimizes the increase in within-cluster variance.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
 {% endblock %}
